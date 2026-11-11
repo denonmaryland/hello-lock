@@ -97,7 +97,7 @@ omarchy restart shell
 
 After the restart, a short setup opens and asks five things: your name, your birthday, your logo, your unlock symbol and how it reacts as you type. You don't need to bring anything; without a config it uses your account's name and the Omarchy logo. Afterwards, open the settings from the Omarchy menu under **Appearance → Lock Screen** (**Style → Lock Screen** on Omarchy 4.0; the setup offers to add it) or with `omarchy-shell lock settings`.
 
-Hello Lock replaces Omarchy's built-in lock screen; enabling it switches the stock one off. Your password checking is the same PAM code Omarchy uses. Lock services only load on a shell restart, hence the second command.
+Hello Lock replaces Omarchy's built-in **session lock screen**; enabling it switches the stock one off. It does not replace the login screen or the disk-encryption prompt shown during boot. See [Boot, login and locking](docs/boot-and-login.md) if the default Omarchy screen appears after a reboot. Your password checking is the same PAM code Omarchy uses. Lock services only load on a shell restart, hence the second command.
 
 Try it without locking:
 
