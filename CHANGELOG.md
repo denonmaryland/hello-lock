@@ -15,6 +15,10 @@
 - The lock clock can show 24-hour time: Settings → Lock screen → **Clock**, or
   `"clockFormat": "24h"` in `config.json` (thanks @rmyou, #6). The 12-hour
   clock, still the default, now shows AM/PM so 1:00 and 13:00 can't be confused.
+- Settings → Sound says when quiet hours are silencing the lock: a **Quiet
+  now** tag with the hour sounds return, and the preview's status reads
+  "Quiet until 7:00". The sound tests there have always played at any hour,
+  which made a silent lock at night look like a fault (#8).
 
 ## 0.6.9 — 2026-11-11
 

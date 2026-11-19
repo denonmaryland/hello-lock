@@ -252,7 +252,7 @@ Create `~/.config/hello-lock/config.json`. Every field is optional, and changes 
 | `symbolParts` | `[]` | Advanced: two images (outer, inner) on the same canvas, animated separately in the "assemble" animation. |
 | `tintLogo` | `true` | Recolor the logo and symbol to your theme. Set `false` to keep a colored logo's own colors. |
 | `birthday` | `""` | `"MM-DD"` for a birthday greeting. |
-| `sounds` | `true` | Lock, typing, unlock and wrong-password sounds. They're silent when your output is muted and during quiet hours (23:00–07:00). |
+| `sounds` | `true` | Lock, typing, unlock and wrong-password sounds. They're silent when your output is muted and during quiet hours (23:00–07:00 by default; change or turn them off in Settings → Sound). The tests in Settings play at any hour, and Settings shows **Quiet now** while quiet hours are silencing the lock. |
 | `typingSound` | `"shuffle"` | `shuffle`, `pulse`, `phase`, `flux`, `grain`, `drift`, `circuit` or `off`. Shuffle uses every set before repeating and chooses once per real lock. Typing sounds are silent with reduced motion. Earlier development names are accepted as aliases. |
 | `weather` | `true` | Shows weather after unlocking, from [wttr.in](https://wttr.in), the same service as Omarchy's weather widget. This sends a request from your IP at most every 30 minutes (see [Why it's safe](#why-its-safe)). |
 | `powerDown` | `true` | The CRT shut-off on lock. It briefly screenshots your screen to `$XDG_RUNTIME_DIR` (RAM, user-only) and deletes it after. |

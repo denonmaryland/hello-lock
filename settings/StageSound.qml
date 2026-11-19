@@ -487,7 +487,7 @@ Item {
       title: stage.playing && stage.playing !== "unlock" ? stage.rowFor(stage.playing).tag : "Coin"
       subtitle: stage.playing && stage.playing !== "unlock" ? stage.rowFor(stage.playing).heading : "UNLOCK CUE · THREE HITS"
       legend: [
-        { label: "SOUNDS", value: stage.s.sounds ? "On · follows mute" : "Off" },
+        { label: "SOUNDS", value: !stage.s.sounds ? "Off" : stage.s.quietNow ? "Quiet until " + stage.s.quietEnd + ":00" : "On · follows mute" },
         { label: "TYPING", value: stage.typingName },
         { label: "QUIET HOURS", value: stage.s.quietHours ? stage.s.quietStart + ":00–" + stage.s.quietEnd + ":00" : "Off" }
       ]

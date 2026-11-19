@@ -3,6 +3,7 @@ import "Presets.js" as Presets
 import "TypingSounds.js" as TypingSounds
 import "settings"
 import "settings/Icons.js" as Icons
+import "settings/QuietHours.js" as QuietHours
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
@@ -109,6 +110,18 @@ Item {
   property bool quietHours: true
   property int quietStart: 23
   property int quietEnd: 7
+  // Whether quiet hours are silencing real lock sounds right now. The tests on
+  // the Sound page ignore quiet hours, so without this they sound fine while
+  // the lock stays silent (#8). Same rule as bin/hello-sound.
+  property int nowHour: new Date().getHours()
+  readonly property bool quietNow: quietHours && QuietHours.active(nowHour, quietStart, quietEnd)
+  Timer {
+    interval: 15000
+    repeat: true
+    triggeredOnStart: true
+    running: root.section.id === "sound" && win.visible
+    onTriggered: root.nowHour = new Date().getHours()
+  }
   property bool weather: true
   property string weatherLocation: ""
   property string weatherUnit: "auto"
@@ -1808,7 +1821,11 @@ Item {
           spacing: 6
           ToggleRow {
             title: "Quiet hours"
-            description: "No sounds overnight."
+            tag: root.quietNow ? "QUIET NOW" : ""
+            tagEye: false
+            description: root.quietNow
+              ? "Quiet right now: your lock stays silent until " + root.quietEnd + ":00. The tests on this page still play."
+              : "No sounds overnight. The tests on this page still play."
             checked: root.quietHours
             onToggled: {
               root.quietHours = !root.quietHours
