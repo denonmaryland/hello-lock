@@ -290,6 +290,14 @@ mute also applies directly to the audio output. Missing Qt Multimedia or sample
 files leave typing silent and do not affect authentication. Sound design,
 generation and a listening-preview command are in [sounds/README.md](sounds/README.md).
 
+If the lock is silent but the **Play** buttons in Settings work, check the time
+first: Play ignores quiet hours, while the real lock, typing included, stays
+silent during them. If only typing is silent and the lock and unlock sounds
+still play, open your volume mixer and check that the **Quickshell** application
+stream isn't muted or turned down. Typing sounds play inside the shell, so they
+appear under Quickshell rather than Hello Lock, while the other cues use
+`pw-play` or `paplay` ([#8](https://github.com/denonmaryland/hello-lock/issues/8)).
+
 </details>
 
 <details>
