@@ -55,8 +55,8 @@ listed in [autonomous testing](autonomous-testing.md).
 
 Required dependencies are declared in each package: Python, Quickshell, Qt Quick,
 Qt SVG, Qt Wayland, PAM and coreutils. Optional features use swayidle (idle and
-logind hooks), grim (CRT capture), curl (weather), Qt Multimedia (typing sounds)
-and pw-play or paplay (cues). A compatible compositor is required separately.
+logind hooks), grim (CRT capture), curl (weather), and pw-play or paplay (sound
+cues and typing sounds). A compatible compositor is required separately.
 
 The package-managed PAM file is `/etc/pam.d/hello-lock`, containing only the
 managed `auth include login` policy. Existing `login` policies are not edited.

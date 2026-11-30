@@ -20,7 +20,7 @@ Item {
     var count = 0
     for (var i = 0; i < voices.count; i++) {
       var voice = voices.itemAt(i)
-      if (voice && voice.effect.status === 2) count++
+      if (voice && voice.effect.ready) count++
     }
     return count
   }
@@ -58,11 +58,10 @@ Item {
     var now = Date.now()
     if (now > policyValidUntil) return false
     if (now - lastTick < 35) return false
-    var readyStatus = typeof SoundEffect !== "undefined" ? SoundEffect.Ready : 2
     for (var i = 0; i < voices.count; i++) {
       var index = (nextVoice + i) % voices.count
       var voice = voices.itemAt(index)
-      if (!voice || voice.effect.status !== readyStatus || voice.effect.playing) continue
+      if (!voice || !voice.effect.ready || voice.effect.playing) continue
       voice.effect.play()
       nextVoice = (index + 1) % voices.count
       lastTick = now
@@ -84,7 +83,7 @@ Item {
       property alias effect: effect
       QtObject {
         id: effect
-        readonly property int status: root.validFamily ? 2 : 0
+        readonly property bool ready: root.validFamily
         readonly property bool playing: voiceProc.running
         function play() {
           var file = root.resolvedDir + "/sounds/type-" + root.family + "-" + (index + 1) + ".wav"
@@ -105,7 +104,7 @@ Item {
   // Use the existing helper's policy, including the off marker and quiet
   // hours. Poll only while engaged, independent of typing; fail silent.
   Timer {
-    interval: 15000
+    interval: 3000
     repeat: true
     running: root.engaged
     onTriggered: root.refreshPolicy()
@@ -120,7 +119,7 @@ Item {
         var policy = JSON.parse(policyOutput.text)
         if (typeof policy.volume !== "number" || !isFinite(policy.volume)) { root.allowed = false; return }
         root.volume = Math.max(0, Math.min(1, policy.volume))
-        root.policyValidUntil = Date.now() + 30000
+        root.policyValidUntil = Date.now() + 6000
         root.allowed = policy.enabled === true
       } catch (e) { root.allowed = false }
     }
