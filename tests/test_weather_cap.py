@@ -188,8 +188,9 @@ class FakeCurl(Disposable):
         return next(arg for arg in argv if arg.startswith("http"))
 
     def test_no_unit_choice_leaves_the_unit_to_the_service(self):
-        # LANG is en_US here, but the location can still be metric. Forcing a
-        # unit from the locale made the lock disagree with Omarchy's widget.
+        # LANG is en_US here, but wttr.in can still return metric for the
+        # machine's IP. Forcing a unit from the locale made the lock disagree
+        # with Omarchy's widget.
         self.assertEqual(self.refresh(), ("72°F", "Sunny"))
         url = self.request_url()
         self.assertNotIn("&m", url)

@@ -14,8 +14,8 @@ Sources (all read-only):
             is capped at WEATHER_MAX_BYTES; a longer one is no weather. Location
             comes from ~/.local/state/omarchy/settings/weather.json (else IP
             auto-detect); unit from the omarchy.weather entry "unit" in
-            ~/.config/omarchy/shell.json, else wttr.in's own default for the
-            location (metric outside the US), the same rule the bar follows.
+            ~/.config/omarchy/shell.json, else wttr.in's default for the
+            machine's IP address (metric outside the US).
   updates   the checkupdates temp sync DB ($CHECKUPDATES_DB or
             /tmp/checkup-db-$UID), refreshed by the bar's omarchy.system-update
             widget via omarchy-update-available; counted offline from that local database (a read-only pacman query).
@@ -117,9 +117,10 @@ def weather_unit():
                         return u
     except Exception:
         pass
-    # No explicit choice: let wttr.in use the location's own units. Forcing a
-    # unit from the locale made an en_US machine in a metric country show °F
-    # on the lock while Omarchy's weather widget showed °C.
+    # No explicit choice: use wttr.in's default, which it picks from the
+    # machine's IP address. Forcing a unit from the locale made an en_US
+    # machine in a metric country show °F on the lock while Omarchy's weather
+    # widget, which goes by the location's country, showed °C.
     return ""
 
 
