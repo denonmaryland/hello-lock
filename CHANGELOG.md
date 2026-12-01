@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The lock screen goes dark again after a media or volume key wakes it. Those
+  keys light the screen but never reach the lock, so nothing started the
+  5-second blank and it stayed lit. Hello Lock now blanks once input has been
+  quiet for 5 seconds, like Omarchy 4.6's own lock (works on 4.5 too).
 - The lock clock can show 24-hour time: Settings → Lock screen → **Clock**, or
   `"clockFormat": "24h"` in `config.json` (thanks @rmyou, #6). The 12-hour
   clock, still the default, now shows AM/PM so 1:00 and 13:00 can't be confused.

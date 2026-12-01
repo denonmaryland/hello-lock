@@ -1414,6 +1414,21 @@ Item {
     }
   }
 
+  // Hyprland lights the panel for any key, but a bound key such as volume or
+  // play/pause never reaches the lock surface, so nothing re-arms the blank and
+  // the lock stays lit. Blank once input has been quiet for the run-up and no
+  // countdown is pending, so a resume's run-up is left alone. (Omarchy 4.6's
+  // own lock does the same.)
+  IdleMonitor {
+    id: lockIdleMonitor
+    enabled: root.lockRequested
+    timeout: 5
+    respectInhibitors: false
+    onIsIdleChanged: {
+      if (isIdle && root.lockRequested && !root.authenticatingPassword && !idleBlankTimer.running) root.runBlank()
+    }
+  }
+
   Timer {
     id: sessionLockStabilizeTimer
     interval: 500
