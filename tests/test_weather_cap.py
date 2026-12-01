@@ -177,6 +177,41 @@ class FakeCurl(Disposable):
             self.assertNotIn("-L", argv)
             self.assertNotIn("--compressed", argv)
 
+    def refresh_with(self, *args):
+        result = self.helper("--refresh-weather", *args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.wait_for_refresh()
+        return self.cached()
+
+    def request_url(self):
+        argv, _ = self.runs()[0]
+        return next(arg for arg in argv if arg.startswith("http"))
+
+    def test_no_unit_choice_leaves_the_unit_to_the_service(self):
+        # LANG is en_US here, but wttr.in can still return metric for the
+        # machine's IP. Forcing a unit from the locale made the lock disagree
+        # with Omarchy's widget.
+        self.assertEqual(self.refresh(), ("72°F", "Sunny"))
+        url = self.request_url()
+        self.assertNotIn("&m", url)
+        self.assertNotIn("&u", url)
+
+    def test_explicit_metric_forces_metric(self):
+        self.assertEqual(self.refresh_with("--unit", "metric"), ("72°F", "Sunny"))
+        self.assertTrue(self.request_url().endswith("&m"))
+
+    def test_explicit_imperial_forces_imperial(self):
+        self.assertEqual(self.refresh_with("--unit", "imperial"), ("72°F", "Sunny"))
+        self.assertTrue(self.request_url().endswith("&u"))
+
+    def test_omarchy_weather_setting_forces_its_unit(self):
+        shell = self.base / "home" / ".config" / "omarchy" / "shell.json"
+        shell.parent.mkdir(parents=True)
+        shell.write_text(json.dumps({"bar": {"layout": {"centerEnd": [
+            {"id": "omarchy.weather", "unit": "metric"}]}}}))
+        self.assertEqual(self.refresh(), ("72°F", "Sunny"))
+        self.assertTrue(self.request_url().endswith("&m"))
+
 
 class Replies(http.server.BaseHTTPRequestHandler):
     """/ok, /declared (honest Content-Length) and /streamed (no length)."""
