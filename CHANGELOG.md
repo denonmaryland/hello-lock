@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Weather on the lock follows the location's units when no unit is chosen.
+  An `en_US` machine in a metric country used to show °F on the lock while
+  Omarchy's weather widget showed °C. An explicit `unit` in the weather
+  widget's `shell.json` entry, or `--unit` in a standalone install, still
+  wins.
 - The lock screen goes dark again after a media or volume key wakes it. Those
   keys light the screen but never reach the lock, so nothing started the
   5-second blank and it stayed lit. Hello Lock now blanks once input has been
