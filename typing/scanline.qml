@@ -372,41 +372,6 @@ Item {
     }
   }
 
-  // Three horizontal slices of the picture (above, in and below the tear),
-  // each drawn twice so the vertical roll wraps round.
-  component Slice: Item {
-    id: slice
-    property real dx: 0
-    x: 0
-    width: root.width
-    clip: true
-    visible: height > 0
-
-    MultiEffect {
-      x: slice.dx
-      y: root.rollY - slice.y
-      width: root.width
-      height: root.height
-      source: screen
-      autoPaddingEnabled: false
-      colorization: root.failRed
-      colorizationColor: root.errorColor
-      brightness: 0.5 * root.collapseGlow
-    }
-    MultiEffect {
-      x: slice.dx
-      y: root.rollY - root.height - slice.y
-      width: root.width
-      height: root.height
-      visible: root.failing && root.rollY > 0
-      source: screen
-      autoPaddingEnabled: false
-      colorization: root.failRed
-      colorizationColor: root.errorColor
-      brightness: 0.5 * root.collapseGlow
-    }
-  }
-
   Item {
     anchors.fill: parent
     clip: root.failing
@@ -420,9 +385,49 @@ Item {
         yScale: root.collapseY
       }
 
-      Slice { y: 0; height: root.tearH > 0 ? root.tearY : root.height }
-      Slice { y: root.tearY; height: root.tearH; dx: root.tearDx }
-      Slice { y: root.tearY + root.tearH; height: root.tearH > 0 ? root.height - y : 0 }
+      // Three horizontal slices of the picture (above, in and below the tear),
+      // each drawn twice so the vertical roll wraps round. A Repeater, not an
+      // inline component: the shell's hot reload lost the `Slice` type
+      // ("Slice is not a type") and the effect fell back to off.
+      Repeater {
+        model: 3
+        Item {
+          id: slice
+          readonly property real dx: index === 1 ? root.tearDx : 0
+          x: 0
+          y: index === 0 ? 0 : index === 1 ? root.tearY : root.tearY + root.tearH
+          width: root.width
+          height: index === 0 ? (root.tearH > 0 ? root.tearY : root.height)
+            : index === 1 ? root.tearH
+            : (root.tearH > 0 ? root.height - y : 0)
+          clip: true
+          visible: height > 0
+
+          MultiEffect {
+            x: slice.dx
+            y: root.rollY - slice.y
+            width: root.width
+            height: root.height
+            source: screen
+            autoPaddingEnabled: false
+            colorization: root.failRed
+            colorizationColor: root.errorColor
+            brightness: 0.5 * root.collapseGlow
+          }
+          MultiEffect {
+            x: slice.dx
+            y: root.rollY - root.height - slice.y
+            width: root.width
+            height: root.height
+            visible: root.failing && root.rollY > 0
+            source: screen
+            autoPaddingEnabled: false
+            colorization: root.failRed
+            colorizationColor: root.errorColor
+            brightness: 0.5 * root.collapseGlow
+          }
+        }
+      }
     }
 
     // The collapsed picture: a bright line that shrinks to nothing.
