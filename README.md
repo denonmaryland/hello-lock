@@ -280,13 +280,13 @@ omarchy-shell lock configJson
 
 Sound volume and quiet hours: create `~/.config/hello-lock/sound.conf` with `VOLUME=0.5`, `QUIET_START=23` and `QUIET_END=7` (leave a value empty to turn quiet hours off). An empty file named `sounds-off` in the same folder mutes everything.
 
-Typing sounds use optional Qt Multimedia playback with three preloaded voices;
+Typing sounds use optional pw-play playback with three preloaded voices;
 rapid repeats are dropped rather than queued. User edits (including backspace)
 make one tap; pasting makes one tap rather than one per character. Programmatic
 clears and mirrored fields on other monitors stay silent. No key identity or
 password content reaches the player. Volume, quiet hours and the off marker are
-checked independently of typing, once per second while input is active. System
-mute also applies directly to the audio output. Missing Qt Multimedia or sample
+checked independently of typing, once every three seconds while input is active. System
+mute also applies directly to the audio output. Missing pw-play or sample
 files leave typing silent and do not affect authentication. Sound design,
 generation and a listening-preview command are in [sounds/README.md](sounds/README.md).
 
@@ -395,7 +395,7 @@ There's no choice to make in setup; to pin one, pick it in Settings â†’ Unlock â
 - Hello Lock is a copy of Omarchy's lock service with the visuals added on top. If Omarchy fixes something in its own lock screen, that fix won't reach Hello Lock until Hello Lock is updated.
 - The multi-monitor timing (power-down ripple, quieter unlock on other screens) is built for several monitors but so far has only been tested on a single laptop screen.
 - Works with Omarchy 4.0.x and 4.5. On 4.5 the menu entry lives under Appearance, and a video wallpaper shows on the lock screen as its still frame, made by Omarchy 4.5's own lock poster script (`shell/plugins/lock/poster.sh`, cached in `~/.cache/omarchy/lock-poster`), exactly as the stock 4.5 lock does; nothing plays behind the lock. Without that script (Omarchy 4.0) the wallpaper is handled as before.
-- Requires Omarchy's Quickshell-based shell. It uses `grim` (power-down effect), `pw-play` or `paplay` (lock/unlock sounds) and `python3` (status line), which ship with Omarchy. Optional typing sounds use the `QtMultimedia` QML module (`qt6-multimedia` on Arch); they stay silent when it is unavailable.
+- Requires Omarchy's Quickshell-based shell. It uses `grim` (power-down effect), `pw-play` or `paplay` (lock/unlock sounds) and `python3` (status line), which ship with Omarchy. Optional typing sounds use `pw-play`; they stay silent when it is unavailable.
 
 </details>
 
