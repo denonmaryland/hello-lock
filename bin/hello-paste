@@ -8,7 +8,9 @@ writable Qt text field reads the whole clipboard in the shell on every
 clipboard change, with no size limit (omacom/omarchy-plugin-marketplace#14051).
 Ctrl+V in those fields runs this instead. It asks `wl-paste` for a text type,
 reads at most 4096 bytes within 1 second, and kills `wl-paste` if either
-limit is passed. It prints the text as one line: line breaks and tabs become
+limit is passed, together with everything it started (wl-paste forks a
+`cat` for the transfer). A 2-second `timeout` around wl-paste kills that
+whole process group on its own, even if this helper is killed first. It prints the text as one line: line breaks and tabs become
 spaces, control and invisible formatting characters are dropped, and runs
 of spaces are kept as typed.
 
@@ -19,6 +21,7 @@ more than 4096 bytes or took longer than 1 second; nothing is printed.
 import os
 import re
 import select
+import signal
 import subprocess
 import sys
 import time
@@ -27,15 +30,33 @@ import unicodedata
 LIMIT = 4096
 TIMEOUT = 1.0
 COMMAND = ["wl-paste", "--no-newline", "--type", "text"]
+# Backstop owned outside this helper: GNU timeout leads its own process group
+# and SIGKILLs the whole group (wl-paste and its transfer child) after 2 s,
+# even when this helper was killed before it could clean up.
+BACKSTOP = ["timeout", "--signal=KILL", "2"]
+
+
+def stop_group(p):
+    """Kill the program's whole process group, then reap the program."""
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except OSError:
+        pass
+    try:
+        p.wait(1)
+    except Exception:
+        pass
 
 
 def run_bounded(argv, limit, timeout):
     """(returncode, stdout bytes), or "over" past the limit or the deadline,
     or None if the program can't start. Never holds more than limit + 1 bytes;
-    the program is killed as soon as a limit is passed. stderr is discarded."""
+    the program and everything it started are killed as soon as a limit is
+    passed, and on any way out. stderr is discarded."""
     try:
-        p = subprocess.Popen(argv, stdin=subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(BACKSTOP + argv, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
     except OSError:
         return None
     deadline = time.monotonic() + timeout
@@ -57,12 +78,8 @@ def run_bounded(argv, limit, timeout):
         except subprocess.TimeoutExpired:
             return "over"
     finally:
-        if p.poll() is None:
-            try:
-                p.kill()
-                p.wait(1)
-            except Exception:
-                pass
+        # Always: a transfer child can outlive wl-paste, blocked on the clipboard.
+        stop_group(p)
         p.stdout.close()
 
 
@@ -75,6 +92,9 @@ def main():
     if len(sys.argv) > 1:
         sys.stderr.write(__doc__)
         return 2
+    # Stopped by the shell (the field or window went away): clean up the same way.
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(sig, lambda signum, frame: sys.exit(128 + signum))
     result = run_bounded(COMMAND, LIMIT, TIMEOUT)
     if result is None:
         return 1

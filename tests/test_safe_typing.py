@@ -22,6 +22,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -52,6 +53,18 @@ if mode == "slow":
     sys.exit(0)
 if mode == "silent":
     time.sleep(30)
+if mode == "forked-silent":
+    # Like the real wl-paste: fork a transfer child (cat) and wait for it,
+    # while the clipboard owner keeps the transfer open without writing.
+    child = os.fork()
+    if child == 0:
+        with open(os.path.join(state, "child.tmp"), "w") as f:
+            f.write(str(os.getpid()))
+        os.rename(os.path.join(state, "child.tmp"), os.path.join(state, "child"))
+        time.sleep(30)
+        os._exit(0)
+    os.waitpid(child, 0)
+    sys.exit(0)
 out.write(open(os.path.join(state, "data"), "rb").read())
 '''
 
@@ -75,18 +88,26 @@ class Stub:
         (self.state / "mode").write_text(mode)
         (self.state / "data").write_bytes(data)
 
-    def kill(self):
-        try:
-            os.kill(int((self.state / "pid").read_text()), 9)
-        except (OSError, ValueError):
-            pass
+    def gone(self, name="pid", within=0.0):
+        """The process is gone (or a zombie) now, or within the given seconds."""
+        pid = int((self.state / name).read_text())
+        end = time.monotonic() + within
+        while True:
+            try:
+                if Path("/proc/%d/stat" % pid).read_text().rsplit(")", 1)[1].split()[0] == "Z":
+                    return True
+            except (OSError, IndexError):
+                return True
+            if time.monotonic() >= end:
+                return False
+            time.sleep(0.05)
 
-    def gone(self):
-        try:
-            os.kill(int((self.state / "pid").read_text()), 0)
-        except ProcessLookupError:
-            return True
-        return False
+    def kill(self):
+        for name in ("pid", "child"):
+            try:
+                os.kill(int((self.state / name).read_text()), 9)
+            except (OSError, ValueError):
+                pass
 
 
 class Helper(unittest.TestCase):
@@ -121,6 +142,45 @@ class Helper(unittest.TestCase):
                 self.assertEqual((code, out), (3, ""))
                 self.assertLess(took, 3)
                 self.assertTrue(self.stub.gone())
+
+    def test_a_silent_transfer_child_is_killed_too(self):
+        # omacom/omarchy-plugin-marketplace#14051: killing only wl-paste left
+        # its cat blocked on the clipboard pipe.
+        code, out, took = self.paste("forked-silent")
+        self.assertEqual((code, out), (3, ""))
+        self.assertLess(took, 3)
+        self.assertTrue(self.stub.gone("pid", within=1))
+        self.assertTrue(self.stub.gone("child", within=1))
+
+    def start_forked(self):
+        self.stub.set("forked-silent")
+        helper = subprocess.Popen([str(HELPER)], env=self.stub.env,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(lambda: helper.poll() is None and helper.kill())
+        end = time.monotonic() + 5
+        while not (self.stub.state / "child").exists():
+            self.assertLess(time.monotonic(), end, "the stand-in never started its child")
+            time.sleep(0.02)
+        return helper
+
+    def test_stopping_the_helper_kills_the_transfer(self):
+        # The shell stops the helper when the field or window goes away.
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=sig):
+                (self.stub.state / "child").unlink(missing_ok=True)
+                helper = self.start_forked()
+                helper.send_signal(sig)
+                helper.wait(3)
+                self.assertTrue(self.stub.gone("pid", within=1))
+                self.assertTrue(self.stub.gone("child", within=1))
+
+    def test_a_killed_helper_still_leaves_nothing_behind(self):
+        # SIGKILL can't be caught; the timeout backstop clears the group by itself.
+        helper = self.start_forked()
+        helper.kill()
+        helper.wait(3)
+        self.assertTrue(self.stub.gone("child", within=3.5))
+        self.assertTrue(self.stub.gone("pid", within=0.5))
 
     def test_one_clean_line(self):
         raw = "  Ada\r\nLovelace\t1815\x1b[2J\u202eevil\u200b\x00 ".encode()

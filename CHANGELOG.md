@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Paste in Settings and Onboarding no longer leaves clipboard processes
+  behind. `wl-paste` starts a `cat` for each transfer; when a clipboard owner
+  held the transfer open, stopping only `wl-paste` left that `cat` waiting.
+  `bin/hello-paste` now runs wl-paste in its own process group and kills the
+  whole group at its limits, when it's stopped, and, through a 2-second
+  `timeout` backstop, even if the helper itself is killed
+  (omacom/omarchy-plugin-marketplace#14051).
 - Weather on the lock uses wttr.in's default units when no unit is chosen
   (wttr.in picks them from the machine's IP address). An `en_US` machine in
   a metric country used to show °F on the lock while Omarchy's weather
