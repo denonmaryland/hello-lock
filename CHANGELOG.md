@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-27
 
 - Fast typing no longer risks freezing the lock screen. Typing sounds played
   through Qt Multimedia inside the shell, and a sound stream closing at the
