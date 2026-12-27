@@ -113,7 +113,7 @@ def build(source, destination, kind, version, release, epoch=0):
     elif kind == 'deb':
         control = ('Package: ' + NAME + '\nVersion: ' + full + '\nArchitecture: all\n'
                    'Maintainer: Hello Lock project <noreply@github.com>\nSection: x11\nPriority: optional\n'
-                   'Depends: ' + ', '.join(DEB_DEPENDS) + '\nRecommends: swayidle, grim, curl, qml6-module-qtmultimedia\n'
+                   'Depends: ' + ', '.join(DEB_DEPENDS) + '\nRecommends: swayidle, grim, curl, pipewire-bin\n'
                    'Description: Standalone personalized Wayland lock screen (technical preview)\n').encode()
         control_tar = archive({'control': (control, 0o644), 'conffiles': (b'/etc/pam.d/hello-lock\n', 0o644)}, epoch)
         name = NAME + '_' + full + '_all.deb'; data = ar([('debian-binary', b'2.0\n'), ('control.tar.gz', control_tar), ('data.tar.gz', archive(files, epoch))])
@@ -124,7 +124,7 @@ def build(source, destination, kind, version, release, epoch=0):
                 'packager = Hello Lock local preview build', 'size = ' + str(sum(len(v[0]) for v in files.values())),
                 'arch = any', 'license = MIT', 'license = OFL-1.1', 'backup = etc/pam.d/hello-lock']
         info += ['depend = ' + item for item in ARCH_DEPENDS]
-        info += ['optdepend = ' + item for item in ('swayidle: idle and before-sleep hooks', 'grim: CRT capture', 'curl: opt-in weather', 'qt6-multimedia: typing sounds', 'pipewire-audio: sound cues')]
+        info += ['optdepend = ' + item for item in ('swayidle: idle and before-sleep hooks', 'grim: CRT capture', 'curl: opt-in weather', 'pipewire: pw-play for cues and typing sounds')]
         files['.PKGINFO'] = (('\n'.join(info) + '\n').encode(), 0o644)
         name = NAME + '-' + full + '-any.pkg.tar.zst'
         data = subprocess.run(['zstd', '-q', '-T1', '-c'], input=archive(files, epoch, mode='w'), capture_output=True, check=True).stdout
@@ -145,7 +145,7 @@ BuildArch: noarch
 %global _python_bytecompile_extra 0
 Source0: payload.tar.gz
 Requires: {', '.join(RPM_DEPENDS)}
-Recommends: swayidle, grim, curl, qt6-qtmultimedia
+Recommends: swayidle, grim, curl, pipewire
 %description
 Independent Hyprland/Sway locker with explicit opt-in idle integration.
 %prep

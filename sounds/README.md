@@ -105,11 +105,11 @@ body releases softly for about a tenth of a second. These are intentional design
 choices, with separate Off and master Sounds controls.
 
 Browser AudioContext lifecycle advice maps to a reusable native QML player.
-[Qt recommends reusing SoundEffect for low-latency WAV feedback](https://doc.qt.io/qt-6/qml-qtmultimedia-soundeffect.html).
-Only [TextInput's user-edit signal](https://doc.qt.io/qt-6/qml-qtquick-textinput.html#textEdited-signal)
+Three preloaded voices use `pw-play` for low-latency WAV playback outside
+Quickshell's internal event loop. Only [TextInput's user-edit signal](https://doc.qt.io/qt-6/qml-qtquick-textinput.html#textEdited-signal)
 requests playback, so programmatic updates on other monitors stay silent.
 The player lives in an optional loader, outside the PAM and unlock-release paths.
-Policy is read through `hello-sound --policy` on a one-second timer only while
+Policy is read through `hello-sound --policy` on a three-second timer only while
 input is active, never in response to individual keystrokes. A stale or invalid
 policy silences playback. There is no added network use.
 

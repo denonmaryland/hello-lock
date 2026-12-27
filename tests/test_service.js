@@ -204,11 +204,11 @@ console.log('7 service regression scenarios passed (mock compositor; no real loc
   const audio = fs.readFileSync(path.join(rootDir, 'TypingSound.qml'), 'utf8');
   const method = audio.match(/^  function play\(\) \{\n([\s\S]*?)^  \}/m);
   let now = 1000, plays = 0;
-  const voices = Array.from({length: 3}, () => ({effect: {status: 2, playing: false,
+  const voices = Array.from({length: 3}, () => ({effect: {ready: true, playing: false,
     play() { this.playing = true; plays++ }}}));
   const c = {engaged: true, allowed: true, validFamily: true, volume: 0.5,
     nextVoice: 0, lastTick: 0, policyValidUntil: 3000,
-    Date: {now: () => now}, SoundEffect: {Ready: 2},
+    Date: {now: () => now},
     voices: {count: 3, itemAt: i => voices[i]}};
   vm.createContext(c); vm.runInContext(`function play() {${method[1]}\n}`, c);
   assert.equal(c.play(), true);
@@ -221,8 +221,8 @@ console.log('7 service regression scenarios passed (mock compositor; no real loc
   c.allowed = false; assert.equal(c.play(), false);
   c.allowed = true; now = 4000; assert.equal(c.play(), false, 'expired policy');
   c.policyValidUntil = 5000; c.volume = 0; assert.equal(c.play(), false);
-  c.volume = 0.5; voices.forEach(v => { v.effect.status = 3 });
-  assert.equal(c.play(), false, 'missing/failed WAVs');
+  c.volume = 0.5; voices.forEach(v => { v.effect.ready = false });
+  assert.equal(c.play(), false, 'unready voices');
 }
 console.log('Typing sound selection, edit isolation and bounded playback scenarios passed.');
 
