@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fast typing no longer risks freezing the lock screen. Typing sounds played
+  through Qt Multimedia inside the shell, and a sound stream closing at the
+  wrong moment could leave the shell spinning at full CPU until it was killed.
+  They now play through `pw-play`, like the other sounds, and `qt6-multimedia`
+  is no longer needed (thanks @hyuricane, #11, #12).
 - Paste in Settings and Onboarding no longer leaves clipboard processes
   behind. `wl-paste` starts a `cat` for each transfer; when a clipboard owner
   held the transfer open, stopping only `wl-paste` left that `cat` waiting.

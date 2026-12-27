@@ -14,7 +14,7 @@ No desktop startup entries, keybindings or existing lock services are changed.
 Requirements: Python 3, Quickshell with Qt Quick/Effects/Shapes and Wayland
 layer-shell support, and the Qt SVG image plugin. The native file chooser uses
 QtQuick.Dialogs and your desktop's dialog integration. Image paths can also be
-entered directly. Optional sound playback and typing audio use pw-play or paplay.
+entered directly. Optional sound cues use pw-play or paplay; typing sounds use pw-play.
 Optional weather uses curl; the bounded
 status helper uses the coreutils timeout command. No package installation is
 performed by these commands.

@@ -124,7 +124,7 @@ def build(source, destination, kind, version, release, epoch=0):
                 'packager = Hello Lock local preview build', 'size = ' + str(sum(len(v[0]) for v in files.values())),
                 'arch = any', 'license = MIT', 'license = OFL-1.1', 'backup = etc/pam.d/hello-lock']
         info += ['depend = ' + item for item in ARCH_DEPENDS]
-        info += ['optdepend = ' + item for item in ('swayidle: idle and before-sleep hooks', 'grim: CRT capture', 'curl: opt-in weather', 'pipewire: pw-play for cues and typing sounds')]
+        info += ['optdepend = ' + item for item in ('swayidle: idle and before-sleep hooks', 'grim: CRT capture', 'curl: opt-in weather', 'pipewire-audio: pw-play for cues and typing sounds')]
         files['.PKGINFO'] = (('\n'.join(info) + '\n').encode(), 0o644)
         name = NAME + '-' + full + '-any.pkg.tar.zst'
         data = subprocess.run(['zstd', '-q', '-T1', '-c'], input=archive(files, epoch, mode='w'), capture_output=True, check=True).stdout
@@ -145,7 +145,7 @@ BuildArch: noarch
 %global _python_bytecompile_extra 0
 Source0: payload.tar.gz
 Requires: {', '.join(RPM_DEPENDS)}
-Recommends: swayidle, grim, curl, pipewire
+Recommends: swayidle, grim, curl, pipewire-utils
 %description
 Independent Hyprland/Sway locker with explicit opt-in idle integration.
 %prep

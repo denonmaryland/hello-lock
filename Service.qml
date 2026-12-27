@@ -402,7 +402,7 @@ Item {
   Loader {
     id: typingSoundLoader
     active: root.config.sounds !== false && root.typingSound !== "off" && !root.reducedMotion
-    asynchronous: false
+    asynchronous: true
     source: "TypingSound.qml"
     onLoaded: {
       item.pluginDir = root.pluginDir
